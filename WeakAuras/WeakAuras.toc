@@ -7,6 +7,7 @@
 ## Notes: A powerful, comprehensive utility for displaying graphics and information based on buffs, debuffs, and other triggers.
 ## Notes-ruRU: Мощный, многосторонний инструмент для отображения графики и информации, основанной на баффах, дебаффах и других триггерах.
 ## X-Category: Interface Enhancements
+## X-Part-Of: WeakAuras
 ## Globe-Post: WeakAurasOptions, WeakAurasModelPaths, WeakAurasTemplates
 ## X-Website: https://www.github.com/Accidev-Addons/WeakAuras-WotLK
 ## DefaultState: Enabled

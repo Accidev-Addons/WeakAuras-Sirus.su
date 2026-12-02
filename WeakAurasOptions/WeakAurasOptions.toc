@@ -6,6 +6,7 @@
 ## Notes: Options for WeakAuras
 ## Notes-ruRU: Опции WeakAuras
 ## X-Category: Interface Enhancements
+## X-Part-Of: WeakAuras
 ## Globe-Main: WeakAuras
 ## DefaultState: Enabled
 ## LoadOnDemand: 1

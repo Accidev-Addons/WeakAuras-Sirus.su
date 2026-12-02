@@ -1,12 +1,13 @@
 ## Interface: 30300
 ## Title: APIDocumentation
 ## Author: Blizzard Entertainment
-## Version: 1.0.2
+## Version: 1.0.3
 ## IconTexture: Interface\Icons\INV_Misc_Book_09.blp
 ## X-Flavor: 3.3.5
 ## Notes: A comprehensive documentation of the Blizzard API, including constants, functions, and events.
 ## Notes-ruRU: Полная документация API Blizzard, включая константы, функции и события.
 ## X-Category: Documentation
+## X-Part-Of: WeakAuras
 ## X-Website: https://www.github.com/NoM0Re/WeakAuras-WotLK
 ## DefaultState: Enabled
 ## LoadOnDemand: 1

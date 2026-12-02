@@ -3147,8 +3147,10 @@ do
 		itemSlotsCdHandles[id] = nil;
 		itemSlotsCdDurs[id] = nil;
 		itemSlotsCdExps[id] = nil;
+    if itemSlots[id] == GetInventoryItemID("player", id) then
 		Private.ScanEventsByID("ITEM_SLOT_COOLDOWN_READY", id);
 	end
+  end
 
   ---@type fun()
   ---@return number
@@ -3345,6 +3347,18 @@ do
   end
 
   function Private.CheckItemSlotCooldown(id, itemId)
+    local newItemId = GetInventoryItemID("player", id) or 0
+    local itemChanged = itemId ~= newItemId
+    if itemChanged then
+      if itemSlotsCdExps[id] then
+        if itemSlotsCdHandles[id] then
+          timer:CancelTimer(itemSlotsCdHandles[id]);
+        end
+        ItemSlotCooldownFinished(id);
+      end
+      itemSlots[id] = newItemId
+    end
+
     local startTime, duration, enable = GetInventoryItemCooldown("player", id);
     itemSlotsEnable[id] = enable;
     startTime = startTime or 0;
@@ -3390,13 +3404,9 @@ do
       end
     end
 
-    local newItemId = GetInventoryItemID("player", id);
-    if (itemId ~= newItemId) then
-      if not WeakAuras.IsPaused() then
+    if itemChanged and not WeakAuras.IsPaused() then
         Private.ScanEventsByID("ITEM_SLOT_COOLDOWN_ITEM_CHANGED", id)
       end
-      itemSlots[id] = newItemId or 0;
-    end
   end
 
   ---@type fun()
@@ -3456,8 +3466,6 @@ do
 
     if not(items[id]) then
       items[id] = true;
-      itemCdDurs[id] = 0
-      itemCdExps[id] = 0
 
       -- TODO: In 10.2.6 the apis return values changed from 1,0 for enabled to true, false
       -- We should adjust once its on all versions
@@ -3490,7 +3498,7 @@ do
 		if not id or id == 0 then return end
 
     if not(itemSlots[id]) then
-      itemSlots[id] = GetInventoryItemID("player", id)
+      itemSlots[id] = GetInventoryItemID("player", id) or 0
       local startTime, duration, enable = GetInventoryItemCooldown("player", id);
       itemSlotsEnable[id] = enable;
 
@@ -3654,7 +3662,7 @@ function WeakAuras.WatchUnitChange(unit)
 
     local handleEvent = {
       PLAYER_ENTERING_WORLD = function(_, eventsToSend)
-        for unit in pairs(watchUnitChange.unitIdToGUID) do
+        for unit in pairs(watchUnitChange.trackedUnits) do
           handleUnit(unit, eventsToSend, unitUpdate, markerUpdate, reactionUpdate)
         end
       end,
@@ -3693,6 +3701,7 @@ function WeakAuras.WatchUnitChange(unit)
       UNIT_PET = function(unit, eventsToSend)
         local pet = WeakAuras.unitToPetUnit[unit]
         if pet and watchUnitChange.trackedUnits[pet] then
+          handleUnit(pet, eventsToSend, unitUpdate, markerInit, reactionInit)
           eventsToSend["UNIT_CHANGED_" .. pet] = pet
         end
       end,
@@ -3764,19 +3773,22 @@ function WeakAuras.GetEquipmentSetInfo(itemSetName, partial)
 
 	for id = 1, GetNumEquipmentSets() do
 		local numItems, numEquipped = 0, 0
+    local emptySlotsMatch = true
 		local name, icon = GetEquipmentSetInfo(id);
 		if (itemSetName == nil or (name and itemSetName == name)) then
 			if (name ~= nil) then
 				equipmentSetItemIDs = GetEquipmentSetItemIDs(name, equipmentSetItemIDs)
 				for slot, item in ipairs(equipmentSetItemIDs) do
-					if item > 0 then
+          if item > 1 or item == -1 then
 						numItems = numItems + 1
 						if equipmentItemIDs[slot] == item then
 							numEquipped = numEquipped + 1
 						end
+          elseif item == 0 and equipmentItemIDs[slot] ~= 0 then
+            emptySlotsMatch = false
 					end
 				end
-				local match = (not partial and numItems == numEquipped)
+        local match = (not partial and emptySlotsMatch and numItems == numEquipped)
 					or (partial and (numEquipped or 0) > bestMatchNumEquipped);
 				if (match) then
 					bestMatchNumEquipped = numEquipped;
@@ -3795,7 +3807,9 @@ function Private.ExecEnv.CheckTotemName(totemName, triggerTotemName, triggerTote
 		return false
 	end
 
-	if triggerTotemName and #triggerTotemName > 0 and triggerTotemName ~= totemName then
+  if triggerTotemName and #triggerTotemName > 0
+    and triggerTotemName ~= totemName and triggerTotemName ~= totemName:match("^(.*) [IVX]+$")
+  then
 		return false
 	end
 
@@ -3816,13 +3830,6 @@ function Private.ExecEnv.CheckTotemName(totemName, triggerTotemName, triggerTote
 	end
 
 	return true
-end
-
-function Private.ExecEnv.CheckTotemIcon(totemIcon, triggerTotemIcon, operator)
-	if not triggerTotemIcon then
-		return true
-	end
-	return (totemIcon == triggerTotemIcon) == (operator == "==")
 end
 
 -- Queueable Spells
@@ -3880,12 +3887,17 @@ end
 ---@param powerTypeToCheck integer
 ---@return number? cost
 function WeakAuras.GetSpellCost(powerTypeToCheck)
-  local spellName = WeakAuras.UnitCastingInfo("player")
+  local spellName, spellRank = WeakAuras.UnitCastingInfo("player")
   if not spellName then -- not casting so check if it is queued
     spellName = WeakAuras.GetQueuedSpell()
   end
   if spellName then
-    local _, _, _, powerCost, _, powerType = GetSpellInfo(spellName);
+    local _, _, _, powerCost, _, powerType
+    if spellRank and spellRank ~= "" then
+      _, _, _, powerCost, _, powerType = GetSpellInfo(spellName, spellRank)
+    else
+      _, _, _, powerCost, _, powerType = GetSpellInfo(spellName)
+    end
     if powerType and powerCost then
       if powerType == powerTypeToCheck then
         return powerCost;
@@ -3898,16 +3910,12 @@ end
 do
 	local mh = GetInventorySlotInfo("MainHandSlot")
 	local oh = GetInventorySlotInfo("SecondaryHandSlot")
-	local rw = GetInventorySlotInfo("RangedSlot")
 
 	local mh_name, mh_shortenedName, mh_exp, mh_dur, mh_charges;
 	local mh_icon = GetInventoryItemTexture("player", mh);
 
 	local oh_name, oh_shortenedName, oh_exp, oh_dur, oh_charges;
 	local oh_icon = GetInventoryItemTexture("player", oh);
-
-	local rw_name, rw_shortenedName, rw_exp, rw_dur, rw_charges;
-	local rw_icon = GetInventoryItemTexture("player", rw) or "Interface\\Icons\\INV_Misc_QuestionMark"
 
 	local tenchFrame = nil
 	Private.frames["Temporary Enchant Handler"] = tenchFrame;
@@ -3943,12 +3951,11 @@ do
 
       tenchUpdate = function()
 				Private.StartProfileSystem("generictrigger temporary enchant");
-				local _, mh_rem, oh_rem, rw_rem
-				_, mh_rem, mh_charges, _, oh_rem, oh_charges, _, rw_rem, rw_charges = GetWeaponEnchantInfo();
+        local _, mh_rem, oh_rem
+        _, mh_rem, mh_charges, _, oh_rem, oh_charges = GetWeaponEnchantInfo();
 				local time = GetTime();
 				local mh_exp_new = mh_rem and (time + (mh_rem / 1000));
 				local oh_exp_new = oh_rem and (time + (oh_rem / 1000));
-				local rw_exp_new = rw_rem and (time + (rw_rem / 1000));
 				if (math.abs((mh_exp or 0) - (mh_exp_new or 0)) > 1) then
 					mh_exp = mh_exp_new;
 					mh_dur = mh_rem and mh_rem / 1000;
@@ -3968,16 +3975,6 @@ do
 						oh_name, oh_shortenedName = "None", "None"
 					end
 					oh_icon = GetInventoryItemTexture("player", oh)
-				end
-				if (math.abs((rw_exp or 0) - (rw_exp_new or 0)) > 1) then
-					rw_exp = rw_exp_new;
-					rw_dur = rw_rem and rw_rem / 1000;
-					if rw_exp then
-						rw_name, rw_shortenedName = getTenchName(rw)
-					else
-						rw_name, rw_shortenedName = "None", "None"
-					end
-					rw_icon = GetInventoryItemTexture("player", rw)
 				end
 				Private.ScanEvents("TENCH_UPDATE");
 				Private.StopProfileSystem("generictrigger temporary enchant");
@@ -4008,9 +4005,6 @@ do
 		return oh_exp, oh_dur, oh_name, oh_shortenedName, oh_icon, oh_charges;
 	end
 
-	function WeakAuras.GetRangeTenchInfo()
-		return rw_exp, rw_dur, rw_name, rw_shortenedName, rw_icon, rw_charges;
-	end
 end
 
 -- Pets
@@ -4831,9 +4825,6 @@ local commonConditions = {
       if not state or not state.itemname or not state.show or not UnitExists('target') then
         return false
       end
-      if InCombatLockdown() and not UnitCanAttack('player', 'target') then
-        return false
-      end
       return IsItemInRange(state.itemname, 'target') == 1 == (needle == 1)
     end,
     events = Private.AddTargetConditionEvents({
@@ -5189,12 +5180,13 @@ WeakAuras.CheckForItemEquipped = function(itemId, specificSlot)
 	end
 	local equippedItemID = GetInventoryItemID("player", specificSlot)
 	if equippedItemID then
-		return itemId == equippedItemID
+    return tonumber(itemId) == equippedItemID
 	end
 end
 
 Private.ExecEnv.IsEquippedItemType = function(itemType)
-  return IsEquippedItemType(Private.item_weapon_types[itemType] or '')
+  local name = Private.item_weapon_types[itemType]
+  return name and IsEquippedItemType(name)
 end
 
 ---@return integer critChance

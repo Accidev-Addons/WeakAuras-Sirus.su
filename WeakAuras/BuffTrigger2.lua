@@ -2518,7 +2518,7 @@ local function createScanFunc(trigger)
   if trigger.useNamePattern and trigger.namePattern_operator and trigger.namePattern_name then
     if trigger.namePattern_operator == "==" then
       local ret2 = [=[
-      if not matchData.name == %s then
+      if matchData.name ~= %s then
         return false
       end
       ]=]
@@ -3451,11 +3451,10 @@ local function CleanUpMulti(guid)
       cleanupTimerMulti[guid].handle = timer:ScheduleTimer(CleanUpMulti, timeUntilNext, guid)
       cleanupTimerMulti[guid].nextTime = nextCheck
    end
-  end
-
-  if matchDataMulti[guid] and not next(matchDataMulti[guid]) then
+  else
     matchDataMulti[guid] = nil
     cleanupTimerMulti[guid] = nil
+    pendingTracks[guid] = nil
   end
 end
 
@@ -3480,6 +3479,7 @@ local function UpdateMatchDataMulti(time, base, key, event, sourceGUID, sourceNa
     base[key][sourceGUID] = {
       name = spellName,
       icon = icon,
+      stacks = amount,
       duration = 0,
       expirationTime = math.huge,
       spellId = spellId,
@@ -3531,8 +3531,8 @@ local function UpdateMatchDataMulti(time, base, key, event, sourceGUID, sourceNa
       updated = true
     end
 
-    if match.count ~= amount then
-      match.count = amount
+    if amount ~= nil and match.stacks ~= amount then
+      match.stacks = amount
       updated = true
     end
 
@@ -3605,7 +3605,7 @@ local function AugmentMatchDataMultiWith(matchData, unit, name, icon, stacks, de
   end
 
   if matchData.spellId ~= spellId then
-    matchData.spellId = name
+    matchData.spellId = spellId
     changed = true
   end
   return changed
@@ -3802,8 +3802,8 @@ function BuffTrigger.HandleMultiEvent(frame, event, ...)
     end
   elseif event == "PLAYER_LEAVING_WORLD" then
     for GUID, GUIDData in pairs(matchDataMulti) do
-      for key, keyData in pairs(GUIDData) do
-        for sourceGUID in pairs(keyData) do
+      for key, sources in pairs(GUIDData) do
+        for sourceGUID in pairs(sources) do
           RemoveMatchDataMulti(GUIDData, GUID, key, sourceGUID)
         end
       end
