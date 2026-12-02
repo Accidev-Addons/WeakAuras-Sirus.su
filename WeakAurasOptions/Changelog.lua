@@ -4,28 +4,40 @@ local AddonName = ...
 ---@class OptionsPrivate
 local OptionsPrivate = select(2, ...)
 OptionsPrivate.changelog = {
-  versionString = '5.22.2',
-  dateString = '2026-10-15',
-  fullChangeLogUrl = 'https://github.com/Accidev-Addons/WeakAuras-Sirus.su/commits/5.22.2',
+  versionString = '5.22.3',
+  dateString = '2026-12-02',
+  fullChangeLogUrl = 'https://github.com/Accidev-Addons/WeakAuras-Sirus.su/commits/5.22.3',
   highlightText = [==[
-- Меньше нагрузки на кадр: условия талантов перепроверяются только при реальной смене талантов, FrameTick идёт только видимым аурам, опрос аур пропускает отсутствующих юнитов
-- Руны рыцаря смерти: триггер Death Knight Rune снова работает на аурах из старых версий, события приходят по номеру руны
-- Item Count: исправлено имя предмета в триггере
-- Созвездия: список берётся из клиента, триггер класса использует UnitClassBase
-- LibCustomGlow: общая версия с Cell на родных текстурах клиента, пиксельное свечение быстрее
-- LibGetFrame: рамки арены Blizzard и обновление при входе в технику и выходе из неё
-- Кастомный код аур больше не может вызывать покупки и ставки (боевой пропуск, аукцион, чёрный рынок, вторая специализация, отказ от питомца)
-- Удалены LibResComm и лишние локализации шаблонов]==],
-  commitText = [==[Accidev (9):
+- Круговая текстура прогресса рисуется по-новому: начальный угол работает, заполнение против часовой стрелки идёт от правильного края
+- Линейная текстура со сжатием, градиент полосы, затемнение кулдауна на иконке и размер динамической группы исправлены
+- Модель: смещения X, Y и Z стоят на своих осях
+- Тотем: имя совпадает и для тотема с рангом, триггер слота не реагирует на чужие слоты
+- Предметы: кулдаун слота сбрасывается при смене предмета, Item Count считает по ID, комплект экипировки учитывает пустые слоты
+- Журнал боя: условия «Критический», «Скользящий», «Сокрушительный» и тип энергии у ENERGIZE
+- Героическое подземелье определяется как героическое, сообщение на поле боя уходит в чат поля боя
+- Звуки аур не играют во время экрана загрузки, таймеры в кастомном коде точнее
+- После входа в игру аддон не читает данные специализаций раньше сервера
+- LibSpellRange 20, исправление LibGroupTalents для рейда, обновлённая справка по API]==],
+  commitText = [==[Accidev (3):
 
-- clear dirty
-- ix temp usefull fixes
-- del librescomm
-- clear localizations
-- clear scripts
-- Zodiac fix
-- LibGetFrame
-- fix lib
-- LibCustomGlow
+- gl
+- Fix taint
+- Merge upstream/master (NoM0Re 2a54b00)
+
+NoM0Re (13):
+
+- Fix a bunch of stuff and new ProgressTexture Renderer
+- Fix Heroic dungeon difficulty detection
+- Fix Thumbnail positioning in the Model icon
+- Fix Model X,Y,Z
+- Fix Totem Trigger
+- Fix BG>Raid>Party>Say message not sent in battlegrounds
+- Fix C_Timer timing and error handling
+- Fix item triggers and cooldown tracking
+- Fix combat log conditions and energize payloads
+- Fixes
+- Update APIDocumentation
+- Fix main animation color setter writing to finish animation
+- Add ACP grouping metadata to all bundled addons
 ]==]
 }
