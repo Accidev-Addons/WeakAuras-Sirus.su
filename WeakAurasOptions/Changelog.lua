@@ -6,7 +6,7 @@ local OptionsPrivate = select(2, ...)
 OptionsPrivate.changelog = {
   versionString = '5.22.3',
   dateString = '2026-12-02',
-  fullChangeLogUrl = 'https://github.com/Accidev-Addons/WeakAuras-Sirus.su/commits/5.22.3',
+  fullChangeLogUrl = 'https://github.com/InnK-Addons/WeakAuras-Sirus.su/commits/5.22.3',
   highlightText = [==[
 - Круговая текстура прогресса рисуется по-новому: начальный угол работает, заполнение против часовой стрелки идёт от правильного края
 - Линейная текстура со сжатием, градиент полосы, затемнение кулдауна на иконке и размер динамической группы исправлены
