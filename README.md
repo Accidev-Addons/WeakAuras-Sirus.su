@@ -2,7 +2,7 @@
 
 # WeakAuras WotLK (3.3.5a)
 
-[![Discord](https://img.shields.io/discord/259362419372064778?style=flat&logo=discord&label=Discord)](https://discord.gg/UXSc7nt) [![Wiki](https://img.shields.io/badge/wiki-grey?style=flat&logo=github)](https://github.com/NoM0Re/WeakAuras-WotLK/wiki) [![GitHub Issues](https://img.shields.io/github/issues/NoM0Re/WeakAuras-WotLK)](https://github.com/NoM0Re/WeakAuras-WotLK/issues) [![PayPal](https://img.shields.io/badge/Buy_me_a_coffee-100000?style=flat&logo=PayPal&logoColor=white&labelColor=3b7bbf&color=grey)](https://streamelements.com/nom0ree/tip)
+[![Discord](https://img.shields.io/badge/Discord-InnK_Addons-b46bff?style=flat&logo=discord&logoColor=white)](https://discord.gg/innk) [![Wiki](https://img.shields.io/badge/wiki-grey?style=flat&logo=github)](https://github.com/NoM0Re/WeakAuras-WotLK/wiki) [![GitHub Issues](https://img.shields.io/github/issues/NoM0Re/WeakAuras-WotLK)](https://github.com/NoM0Re/WeakAuras-WotLK/issues) [![PayPal](https://img.shields.io/badge/Buy_me_a_coffee-100000?style=flat&logo=PayPal&logoColor=white&labelColor=3b7bbf&color=grey)](https://streamelements.com/nom0ree/tip)
 
 ![Logo](https://i.imgur.com/wwbxeCG.jpeg)
 </div>
@@ -58,7 +58,7 @@ For some examples of what WeakAuras can do, take a look at [wago.io](https://wag
 * Please see the [wiki](https://github.com/NoM0Re/WeakAuras-WotLK/wiki) page.
 * If you've discovered something that's clearly wrong, or if you get an error, please create a [ticket](https://github.com/NoM0Re/WeakAuras-WotLK/issues).
 * You're a programmer yourself and want to contribute? Check out our [contributing guidelines](CONTRIBUTING.md) to get started!
-* Feel free to join our [Discord Community](https://discord.gg/UXSc7nt) to talk, get help and discuss everything WeakAuras!
+* Feel free to join our [Discord Community](https://discord.gg/innk) to talk, get help and discuss everything WeakAuras!
 
 ## Official Repository and License
 

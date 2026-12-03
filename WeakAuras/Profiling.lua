@@ -472,7 +472,7 @@ function WeakAuras.PrintProfile()
 
   popup:AddText("")
   popup:AddText("Note: Not every aspect of each aura can be tracked.")
-  popup:AddText("You can ask on our discord https://discord.gg/UXSc7nt for help interpreting this output.")
+  popup:AddText("You can ask on our discord https://discord.gg/innk for help interpreting this output.")
 
 --   popup:AddText("")
   popup:AddText("|cff9900ffAuras:|r")
